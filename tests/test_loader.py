@@ -36,3 +36,32 @@ def test_invalid_posting(tmp_path):
 
     assert "line 2" in str(exc_info.value)
     assert "includes_2027_12" in str(exc_info.value)
+
+def test_load_header_only(tmp_path):
+    file = tmp_path / "header_only.csv"
+    file.write_text(
+        "company,title,url,grad_window_quote,includes_2027_12,"
+        "auth_quote,auth_status,posting_status,collected_at\n",
+        encoding="utf-8")
+
+    postings = load_postings(file)
+    assert postings == []
+
+def test_load_empty_file(tmp_path):
+    file = tmp_path / "empty.csv"
+    file.write_text("", encoding="utf-8")
+
+    with pytest.raises(ValueError):
+        load_postings(file)
+
+def test_missing_required_column(tmp_path):
+    file = tmp_path / "missing_header.csv"
+    file.write_text(
+        "company,title,grad_window_quote,includes_2027_12,"
+        "auth_quote,auth_status,posting_status,collected_at\n",
+        encoding="utf-8")
+
+    with pytest.raises(ValueError) as exc_info:
+        load_postings(file)
+
+    assert "url" in str(exc_info.value)
