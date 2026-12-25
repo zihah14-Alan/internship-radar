@@ -89,3 +89,18 @@ def test_real_posting_csv_loads():
     assert len(postings) > 0
     for posting in postings:
         assert isinstance(posting, Posting)
+
+def test_missing_fields_in_row(tmp_path):
+    file = tmp_path / "missing_fields.csv"
+    file.write_text(
+        CSV_HEADER +
+        "Google,SWE Intern,https://example.com/job,"
+        "December 2027,yes\n",
+        encoding="utf-8"
+    )
+
+    with pytest.raises(ValueError) as exc_info:
+        load_postings(file)
+
+    assert "line 2" in str(exc_info.value)
+    assert "Missing fields" in str(exc_info.value)

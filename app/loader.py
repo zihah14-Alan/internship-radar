@@ -22,6 +22,8 @@ def load_postings(path: Path = DATA_PATH) -> list[Posting]:
             raise ValueError(f"Missing columns: {', '.join(sorted(missing_columns))}")
 
         for line_num, row in enumerate(reader, start=2):
+            if None in row.values():
+                raise ValueError(f"Missing fields at CSV line {line_num}")
             for field in ["grad_window_quote", "auth_quote"]:
                 if (row[field].strip() == ""):
                     row[field] = None
